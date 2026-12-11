@@ -1,0 +1,33 @@
+# Kör testsviten vid varje push till main och i pull requests.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Installera lupa (Lua 5.1 i Python)
+        run: pip install -r tests/requirements.txt
+
+      - name: Kör testerna
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          # Skalet avbryter vid första fel: fånga testernas status och visa det som inte gick igenom först
+          status=0
+          python tests/run_tests.py > tests.log || status=$?
+          grep -v '^ok ' tests.log || true
+          exit $status

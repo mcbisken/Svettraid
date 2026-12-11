@@ -1,0 +1,28 @@
+## Interface: 16001
+## Title: Svettraid
+## Notes: Boss alerts for WoW: Forever's raids (Hyjal Summit, The Barrow Deeps, Onyxia's Lair). A voice when a boss debuff lands on you ("Fixate on you. Run."), boss debuffs and private auras next to your character, boss casts, timers from the pull, tactics per boss and role, your own reminders, pull and break timers, ready check, kill log. /svettraid or /sr
+## Author: mcbisken
+## Version: 0.1.0
+## SavedVariables: SvettraidDB
+## SavedVariablesPerCharacter: SvettraidCharDB
+## IconTexture: Interface\Icons\Ability_Warrior_BattleShout
+## AddonCompartmentFunc: Svettraid_OnCompartmentClick
+## AddonCompartmentFuncOnEnter: Svettraid_OnCompartmentEnter
+## AddonCompartmentFuncOnLeave: Svettraid_OnCompartmentLeave
+
+Core.lua
+Data\Raids.lua
+Modules\Sound.lua
+Modules\Alert.lua
+Modules\Bars.lua
+Modules\Encounter.lua
+Modules\Warnings.lua
+Modules\Timeline.lua
+Modules\Casts.lua
+Modules\OnYou.lua
+Modules\Reminders.lua
+Modules\Tools.lua
+Modules\Journal.lua
+Modules\Report.lua
+UI\Options.lua
+Slash.lua

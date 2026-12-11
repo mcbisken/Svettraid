@@ -1,0 +1,50 @@
+# Ny release när en tagg som v0.1.0 pushas. WowUp hittar zip-filen i releasen och uppdaterar addonet.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Versionen i TOC ska stämma med taggen
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          toc="$(grep -m1 '^## Version:' Svettraid/Svettraid.toc | sed 's/^## Version:[[:space:]]*//' | tr -d '\r')"
+          echo "tagg=$tag toc=$toc"
+          test "$tag" = "$toc"
+
+      # Ingen release om testerna faller
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Installera lupa (Lua 5.1 i Python)
+        run: pip install -r tests/requirements.txt
+
+      - name: Kör testerna
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          # Skalet avbryter vid första fel: fånga testernas status och visa det som inte gick igenom först
+          status=0
+          python tests/run_tests.py > tests.log || status=$?
+          grep -v '^ok ' tests.log || true
+          exit $status
+
+      - name: Packa addonet (zip med mappen Svettraid/)
+        run: zip -r "Svettraid-${GITHUB_REF_NAME}.zip" Svettraid
+
+      - name: Skapa releasen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "Svettraid-${GITHUB_REF_NAME}.zip" \
+            --title "Svettraid ${GITHUB_REF_NAME}" --generate-notes
